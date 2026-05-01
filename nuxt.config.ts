@@ -34,5 +34,8 @@ export default defineNuxtConfig({
   },
   devServer: {
     port: 6161,
-  }
+  },
+  experimental: {
+    viteEnvironmentApi: true,
+  },
 })
