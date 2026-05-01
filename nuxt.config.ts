@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  ssr: false,
   css: ['./app/styles/main.css'],
   app: {
     head: {
@@ -16,6 +17,14 @@ export default defineNuxtConfig({
           href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
         },
       ],
+    },
+  },
+  routeRules: {
+    '/': {
+      prerender: true,
+      headers: {
+        'Cache-Control': 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
+      },
     },
   },
   vite: {

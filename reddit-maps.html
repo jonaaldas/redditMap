@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedditMaps</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f6f7f8}
+#rm{position:relative;height:100vh;width:100vw;overflow:hidden}
+#rmmap{position:absolute;inset:0;z-index:1;background:#e8e0d8}
+#rmnav{position:absolute;top:0;left:0;right:0;z-index:500;background:rgba(255,255,255,.97);border-bottom:1px solid #edeff1;height:52px;display:flex;align-items:center;padding:0 16px;gap:10px}
+#rmlogo{font-size:17px;font-weight:900;color:#1c1c1c;flex-shrink:0;letter-spacing:-.4px}
+#rmlogo b{color:#ff4500}
+#rmcitysel{background:#f6f7f8;border:1px solid #edeff1;border-radius:8px;padding:5px 10px;color:#1c1c1c;font-size:13px;font-family:inherit;cursor:pointer;outline:none;flex:1;min-width:0}
+#rmgo{background:#ff4500;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;white-space:nowrap}
+#rmgo:disabled{background:#ccc;cursor:default}
+#rmcats{position:absolute;top:52px;left:0;right:0;z-index:499;display:flex;gap:5px;padding:8px 14px;overflow-x:auto;background:rgba(255,255,255,.95);border-bottom:1px solid #edeff1}
+#rmcats::-webkit-scrollbar{display:none}
+.rcat{padding:5px 13px;border-radius:100px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid #edeff1;color:#878a8c;background:#fff;font-family:inherit;flex-shrink:0;white-space:nowrap}
+.rcat.on{border-color:#ff4500;color:#fff;background:#ff4500}
+#rmloader{position:absolute;inset:0;z-index:600;background:rgba(255,255,255,.88);display:none;align-items:center;justify-content:center}
+.lspin{width:30px;height:30px;border:3px solid #edeff1;border-top-color:#ff4500;border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ltxt{font-size:14px;color:#878a8c;font-weight:600;margin-left:12px}
+#rmhint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:400;white-space:nowrap;pointer-events:none}
+.hpill{display:inline-block;background:rgba(255,255,255,.97);border:1px solid #edeff1;border-radius:100px;padding:10px 22px;font-size:13px;color:#878a8c;font-weight:500;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+#rmbottom{position:absolute;bottom:0;left:0;right:0;z-index:500;display:none;background:linear-gradient(transparent,rgba(255,255,255,.6) 25%,rgba(255,255,255,.98))}
+#rmai{padding:6px 14px 0;font-size:10px;color:#878a8c}
+#rmcards{display:flex;gap:10px;overflow-x:auto;padding:16px 14px 20px;-webkit-overflow-scrolling:touch}
+#rmcards::-webkit-scrollbar{display:none}
+.rtc{flex-shrink:0;width:260px;background:#fff;border:1.5px solid #edeff1;border-radius:14px;padding:13px;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.07);transition:border-color .2s,box-shadow .2s}
+.rtc.on{border-color:#ff4500;box-shadow:0 4px 22px rgba(255,69,0,.18)}
+.rtc-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.rdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rsr{font-size:11px;font-weight:700;color:#ff4500;font-family:monospace}
+.rag{font-size:10px;color:#878a8c;margin-left:auto}
+.rplace{font-size:10px;color:#0b7a6e;font-weight:600;margin-bottom:4px}
+.rtitle{font-size:13px;font-weight:700;line-height:1.4;color:#1c1c1c;margin-bottom:5px}
+.rsnip{font-size:11px;color:#878a8c;line-height:1.5;margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rfoot{display:flex;align-items:center;gap:6px}
+.rvt{font-size:11px;font-weight:700;color:#ff4500;font-family:monospace}
+.rcm{font-size:11px;color:#878a8c;font-family:monospace}
+.rbadge{padding:2px 7px;border-radius:100px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.rlink{margin-left:auto;font-size:11px;font-weight:700;color:#0079d3;white-space:nowrap;flex-shrink:0}
+.rpin{width:40px;height:40px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.28);position:relative;user-select:none;transition:transform .15s}
+.rpin.on{transform:scale(1.22)}
+.rpbadge{position:absolute;top:-7px;right:-7px;background:#ff4500;color:#fff;font-size:8px;font-weight:700;border-radius:100px;padding:1px 5px;min-width:18px;text-align:center;border:2px solid #fff;line-height:1.5;font-family:monospace}
+/* API key modal */
+#rmmodal{position:absolute;inset:0;z-index:700;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:20px}
+.rmcard{background:#fff;border-radius:16px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 48px rgba(0,0,0,.18)}
+.rmcard h2{font-size:17px;font-weight:800;color:#1c1c1c;margin:10px 0 8px}
+.rmcard p{font-size:13px;color:#878a8c;line-height:1.65;margin-bottom:16px}
+.rmcard p a{color:#ff4500;text-decoration:none;font-weight:600}
+.rmcard input{width:100%;padding:10px 12px;border:1.5px solid #edeff1;border-radius:8px;font-size:13px;font-family:monospace;outline:none;margin-bottom:10px}
+.rmcard input:focus{border-color:#ff4500}
+.rmbtn{width:100%;background:#ff4500;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:6px}
+.rmbtn-ghost{width:100%;background:transparent;color:#878a8c;border:none;padding:8px;font-size:12px;cursor:pointer;font-family:inherit}
+.leaflet-control-attribution{font-size:9px!important}
+.leaflet-control-zoom{margin-top:112px!important}
+</style>
+</head>
+<body>
+<div id="rm">
+  <div id="rmmap"></div>
+
+  <nav id="rmnav">
+    <div id="rmlogo">Reddit<b>Maps</b></div>
+    <select id="rmcitysel">
+      <option>San Francisco</option>
+      <option>New York City</option>
+      <option>Bogotá</option>
+      <option>London</option>
+      <option>Barcelona</option>
+    </select>
+    <button id="rmgo">Explore ↗</button>
+  </nav>
+
+  <div id="rmcats">
+    <button class="rcat on" data-cat="all">All</button>
+    <button class="rcat" data-cat="food">🍜 Food</button>
+    <button class="rcat" data-cat="safety">🔒 Safety</button>
+    <button class="rcat" data-cat="gems">💎 Gems</button>
+    <button class="rcat" data-cat="cowork">💻 Cowork</button>
+    <button class="rcat" data-cat="tips">📍 Tips</button>
+    <button class="rcat" data-cat="events">🎉 Events</button>
+  </div>
+
+  <div id="rmloader" style="flex-direction:row">
+    <div class="lspin"></div><div class="ltxt" id="rmloadtxt">Loading…</div>
+  </div>
+
+  <div id="rmhint"><div class="hpill" id="rmhintpill">Pick a city and tap Explore ↗</div></div>
+
+  <div id="rmbottom">
+    <div id="rmai"></div>
+    <div id="rmcards"></div>
+  </div>
+
+  <!-- Reddit API key modal -->
+  <div id="rmmodal">
+    <div class="rmcard">
+      <div style="font-size:28px">🔑</div>
+      <h2>Connect Reddit API</h2>
+      <p>
+        Free setup — 2 minutes:<br>
+        1. Go to <a href="https://www.reddit.com/prefs/apps" target="_blank">reddit.com/prefs/apps</a><br>
+        2. Create an <strong>installed app</strong><br>
+        3. Any redirect URI (e.g. http://localhost)<br>
+        4. Paste your <strong>client_id</strong> below
+      </p>
+      <input type="text" id="rmkeyinput" placeholder="client_id (e.g. abc123XYZ…)" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="rmbtn" onclick="saveKeyAndExplore()">Connect & Explore Live Posts</button>
+      <button class="rmbtn-ghost" onclick="useAIMode()">Use AI preview mode instead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+
+var CITIES = {
+  'San Francisco': {
+    c:[37.7749,-122.4194], z:13,
+    subs:['sanfrancisco','bayarea','AskSF'],
+    bbox:'lat 37.72-37.83, lng -122.51 to -122.37',
+    hoods:[
+      {n:'Mission District',lat:37.7599,lng:-122.4148},
+      {n:'Castro',lat:37.7609,lng:-122.4350},
+      {n:'SoMa',lat:37.7785,lng:-122.4056},
+      {n:'Hayes Valley',lat:37.7759,lng:-122.4245},
+      {n:'Nob Hill',lat:37.7930,lng:-122.4161},
+      {n:'North Beach',lat:37.8061,lng:-122.4103},
+      {n:'The Marina',lat:37.8030,lng:-122.4367},
+      {n:'Inner Sunset',lat:37.7527,lng:-122.4639},
+      {n:'Haight-Ashbury',lat:37.7692,lng:-122.4481},
+      {n:'Bernal Heights',lat:37.7399,lng:-122.4153}
+    ]
+  },
+  'New York City': {
+    c:[40.7128,-74.006], z:12,
+    subs:['nyc','Brooklyn','AskNYC'],
+    bbox:'lat 40.66-40.84, lng -74.04 to -73.91',
+    hoods:[
+      {n:'Williamsburg',lat:40.7081,lng:-73.9571},
+      {n:'SoHo',lat:40.7243,lng:-74.0018},
+      {n:'Astoria',lat:40.7721,lng:-73.9302},
+      {n:'West Village',lat:40.7358,lng:-74.0059},
+      {n:'Bushwick',lat:40.6944,lng:-73.9213},
+      {n:'Lower East Side',lat:40.7153,lng:-73.9863},
+      {n:'Harlem',lat:40.8116,lng:-73.9465},
+      {n:'Greenpoint',lat:40.7288,lng:-73.9547},
+      {n:"Hell's Kitchen",lat:40.7638,lng:-73.9928},
+      {n:'DUMBO',lat:40.7033,lng:-73.9883}
+    ]
+  },
+  'Bogotá': {
+    c:[4.6482,-74.0742], z:13,
+    subs:['bogota','Colombia','digitalnomad'],
+    bbox:'lat 4.57-4.74, lng -74.11 to -74.03',
+    hoods:[
+      {n:'Chapinero',lat:4.6490,lng:-74.0631},
+      {n:'La Candelaria',lat:4.5981,lng:-74.0761},
+      {n:'Usaquen',lat:4.6982,lng:-74.0300},
+      {n:'Zona Rosa',lat:4.6620,lng:-74.0537},
+      {n:'La Macarena',lat:4.6141,lng:-74.0707},
+      {n:'Palermo',lat:4.6526,lng:-74.0695}
+    ]
+  },
+  'London': {
+    c:[51.5074,-0.1278], z:12,
+    subs:['london','unitedkingdom','AskUK'],
+    bbox:'lat 51.47-51.56, lng -0.20 to 0.00',
+    hoods:[
+      {n:'Shoreditch',lat:51.5226,lng:-0.0782},
+      {n:'Brixton',lat:51.4613,lng:-0.1156},
+      {n:'Notting Hill',lat:51.5131,lng:-0.2049},
+      {n:'Camden',lat:51.5390,lng:-0.1427},
+      {n:'Peckham',lat:51.4697,lng:-0.0699},
+      {n:'Dalston',lat:51.5483,lng:-0.0758},
+      {n:'Clapham',lat:51.4613,lng:-0.1379},
+      {n:'Hackney',lat:51.5451,lng:-0.0551}
+    ]
+  },
+  'Barcelona': {
+    c:[41.3851,2.1734], z:13,
+    subs:['Barcelona','spain','digitalnomad'],
+    bbox:'lat 41.36-41.43, lng 2.12 to 2.21',
+    hoods:[
+      {n:'El Born',lat:41.3839,lng:2.1830},
+      {n:'Gracia',lat:41.4034,lng:2.1584},
+      {n:'Eixample',lat:41.3944,lng:2.1528},
+      {n:'Barceloneta',lat:41.3785,lng:2.1902},
+      {n:'Poble Sec',lat:41.3738,lng:2.1619},
+      {n:'Poblenou',lat:41.4042,lng:2.1997}
+    ]
+  }
+};
+
+var TC = {
+  food:   {bg:'#fff3ee', c:'#cc3800', dot:'#ff6314'},
+  safety: {bg:'#ffeeee', c:'#aa0018', dot:'#ea0027'},
+  gems:   {bg:'#eefaf8', c:'#0b7a6e', dot:'#0bbfae'},
+  cowork: {bg:'#eef3ff', c:'#1a5fa8', dot:'#4a8fd4'},
+  tips:   {bg:'#f4eeff', c:'#6120b0', dot:'#9060d0'},
+  events: {bg:'#fff0ee', c:'#aa2500', dot:'#ff4500'}
+};
+var EM = {food:'🍜', safety:'🔒', gems:'💎', cowork:'💻', tips:'📍', events:'🎉'};
+
+// ── Map init ──────────────────────────────────────────────────────
+var map = L.map('rmmap', {center:[37.7749,-122.4194], zoom:13});
+var tileUrls = [
+  'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png',
+  'https://mt0.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+  'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png'
+];
+var tileLayer = null, tileOk = false;
+function tryTile(i) {
+  if (i >= tileUrls.length) return;
+  if (tileLayer) map.removeLayer(tileLayer);
+  tileLayer = L.tileLayer(tileUrls[i], {attribution:'© OpenStreetMap contributors', maxZoom:19, crossOrigin:''}).addTo(map);
+  tileLayer.once('tileload', function(){ tileOk = true; });
+  tileLayer.once('tileerror', function(){ if (!tileOk) setTimeout(function(){ tryTile(i+1); }, 200); });
+}
+tryTile(0);
+setTimeout(function(){ map.invalidateSize(); }, 300);
+
+// ── State ─────────────────────────────────────────────────────────
+var allThreads = [], pinMarkers = [], activeCat = 'all', activeIdx = -1;
+var redditClientId = null, redditToken = null, tokenExpiry = 0;
+
+// ── Helpers ───────────────────────────────────────────────────────
+function fmt(n) { return n >= 1000 ? (n/1000).toFixed(1)+'k' : String(n); }
+
+function timeAgo(utc) {
+  var d = Math.floor(Date.now()/1000 - utc);
+  if (d < 3600)  return Math.floor(d/60)+'m ago';
+  if (d < 86400) return Math.floor(d/3600)+'h ago';
+  if (d < 604800) return Math.floor(d/86400)+'d ago';
+  return Math.floor(d/604800)+'w ago';
+}
+
+function guessTag(title, flair) {
+  var t = (title + ' ' + (flair||'')).toLowerCase();
+  if (/food|eat|restaurant|coffee|cafe|bar|drink|brunch|pizza|ramen|taco|burger|sushi/.test(t)) return 'food';
+  if (/safe|crime|danger|night|avoid|sketch|police|incident|mugging|assault/.test(t)) return 'safety';
+  if (/hidden|secret|gem|underrated|discover|unknown|nobody knows|best kept/.test(t)) return 'gems';
+  if (/work|cowork|wifi|laptop|remote|office|study|desk/.test(t)) return 'cowork';
+  if (/event|show|concert|festival|market|fair|tonight|weekend/.test(t)) return 'events';
+  return 'tips';
+}
+
+// ── Pins ──────────────────────────────────────────────────────────
+function clearPins() { pinMarkers.forEach(function(m){ map.removeLayer(m); }); pinMarkers = []; }
+
+function renderPins(threads) {
+  clearPins();
+  threads.forEach(function(t, i) {
+    if (!t.lat || !t.lng) return;
+    var col = TC[t.tag] || TC.tips;
+    var icon = L.divIcon({
+      className: '',
+      html: '<div class="rpin" id="rpin'+i+'" style="background:'+col.dot+'">'+
+            (EM[t.tag]||'📍')+
+            '<div class="rpbadge">'+fmt(t.upvotes)+'</div></div>',
+      iconSize: [40,40], iconAnchor: [20,20]
+    });
+    var m = L.marker([t.lat, t.lng], {icon:icon}).addTo(map);
+    (function(idx){ m.on('click', function(){ focusCard(idx); }); })(i);
+    pinMarkers.push(m);
+    setTimeout((function(idx){ return function(){
+      var el = document.getElementById('rpin'+idx);
+      if (el) el.addEventListener('click', function(e){ e.stopPropagation(); focusCard(idx); });
+    };})(i), 400);
+  });
+}
+
+// ── Cards ─────────────────────────────────────────────────────────
+function renderCards(threads) {
+  var box = document.getElementById('rmcards');
+  if (!threads.length) {
+    box.innerHTML = '<div style="padding:14px 4px;font-size:13px;color:#878a8c;flex-shrink:0">No '+activeCat+' threads — try All.</div>';
+    return;
+  }
+  var html = '';
+  threads.forEach(function(t, i) {
+    var col = TC[t.tag] || TC.tips;
+    var url = t.permalink ? 'https://reddit.com'+t.permalink : 'https://www.reddit.com/r/'+t.subreddit+'/search/?q='+encodeURIComponent(t.place_name||t.title.slice(0,40))+'&restrict_sr=1&sort=top';
+    html += '<div class="rtc" id="rtc'+i+'" data-url="'+url+'" onclick="cardClick(event,'+i+')">'
+      + '<div class="rtc-row">'
+      + '<div class="rdot" style="background:'+col.dot+'"></div>'
+      + '<span class="rsr">r/'+t.subreddit+'</span>'
+      + '<span class="rag">'+t.time_ago+'</span>'
+      + '</div>'
+      + (t.place_name ? '<div class="rplace">📌 '+t.place_name+'</div>' : '')
+      + '<div class="rtitle">'+t.title+'</div>'
+      + '<div class="rsnip">'+t.snippet+'</div>'
+      + '<div class="rfoot">'
+      + '<span class="rvt">▲ '+fmt(t.upvotes)+'</span>'
+      + '<span class="rcm">💬 '+t.comments+'</span>'
+      + '<span class="rbadge" style="background:'+col.bg+';color:'+col.c+'">'+t.tag+'</span>'
+      + '<span class="rlink">Open Reddit ↗</span>'
+      + '</div>'
+      + '</div>';
+  });
+  box.innerHTML = html;
+}
+
+window.cardClick = function(e, i) {
+  if (e.target.classList.contains('rlink')) {
+    var url = document.getElementById('rtc'+i).dataset.url;
+    window.open(url, '_blank');
+    return;
+  }
+  focusCard(i);
+};
+
+function focusCard(i) {
+  if (activeIdx >= 0) {
+    var oc = document.getElementById('rtc'+activeIdx); if(oc) oc.classList.remove('on');
+    var op = document.getElementById('rpin'+activeIdx); if(op) op.classList.remove('on');
+  }
+  activeIdx = i;
+  var card = document.getElementById('rtc'+i);
+  if (card) { card.classList.add('on'); card.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'}); }
+  var pin = document.getElementById('rpin'+i); if(pin) pin.classList.add('on');
+  var t = allThreads[i];
+  if (t && t.lat && t.lng) map.panTo([t.lat, t.lng], {animate:true, duration:0.5});
+}
+
+function applyFilter() {
+  var visible = activeCat === 'all' ? allThreads : allThreads.filter(function(t){ return t.tag === activeCat; });
+  activeIdx = -1;
+  renderPins(visible);
+  renderCards(visible);
+  var pts = visible.filter(function(t){ return t.lat && t.lng; }).map(function(t){ return [t.lat, t.lng]; });
+  if (pts.length > 1) map.fitBounds(pts, {padding:[90,90], maxZoom:15});
+  else if (pts.length === 1) map.setView(pts[0], 15);
+}
+
+// ── UI helpers ────────────────────────────────────────────────────
+function setLoader(show, msg) {
+  document.getElementById('rmloader').style.display = show ? 'flex' : 'none';
+  if (msg) document.getElementById('rmloadtxt').textContent = msg;
+}
+function setHint(msg, color) {
+  var p = document.getElementById('rmhintpill');
+  p.textContent = msg;
+  p.style.color = color || '#878a8c';
+  document.getElementById('rmhint').style.display = 'block';
+}
+function setGo(disabled) { document.getElementById('rmgo').disabled = disabled; }
+
+// ── Reddit OAuth (installed app — no secret needed) ────────────────
+async function getToken() {
+  if (redditToken && Date.now() < tokenExpiry) return redditToken;
+  var res = await fetch('https://www.reddit.com/api/v1/access_token', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Basic ' + btoa(redditClientId + ':'),
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: 'grant_type=https://oauth.reddit.com/grants/installed_client&device_id=DO_NOT_TRACK_THIS_DEVICE'
+  });
+  if (!res.ok) throw new Error('Reddit auth failed (HTTP ' + res.status + '). Check your client_id.');
+  var data = await res.json();
+  if (data.error) throw new Error('Reddit said: ' + data.error);
+  redditToken = data.access_token;
+  tokenExpiry = Date.now() + (data.expires_in - 60) * 1000;
+  return redditToken;
+}
+
+async function searchSub(sub, query, token) {
+  var url = 'https://oauth.reddit.com/r/' + sub + '/search?q=' + encodeURIComponent(query) + '&sort=top&t=year&limit=4&restrict_sr=1';
+  var res = await fetch(url, {headers:{'Authorization':'Bearer '+token, 'User-Agent':'RedditMaps/1.0 (prototype)'}});
+  if (!res.ok) return [];
+  var data = await res.json();
+  return (data.data && data.data.children) ? data.data.children.map(function(c){ return c.data; }) : [];
+}
+
+// ── Live Reddit mode ──────────────────────────────────────────────
+async function exploreReddit() {
+  var city = document.getElementById('rmcitysel').value;
+  var cd = CITIES[city] || CITIES['San Francisco'];
+  map.setView(cd.c, cd.z);
+  document.getElementById('rmhint').style.display = 'none';
+  document.getElementById('rmbottom').style.display = 'none';
+  setLoader(true, 'Fetching live Reddit posts…');
+  setGo(true);
+
+  try {
+    var token = await getToken();
+    var hoods = cd.hoods.slice(0, 8);
+    var searches = hoods.map(function(h) {
+      var sub = cd.subs[Math.floor(Math.random() * cd.subs.length)];
+      return searchSub(sub, h.n, token).then(function(posts) {
+        return posts.slice(0, 2).map(function(p) {
+          return {
+            title: p.title,
+            subreddit: p.subreddit,
+            upvotes: p.score,
+            comments: p.num_comments,
+            time_ago: timeAgo(p.created_utc),
+            snippet: p.selftext ? p.selftext.slice(0, 180).replace(/\n/g, ' ') + '…' : 'Tap to read the full thread on Reddit.',
+            tag: guessTag(p.title, p.link_flair_text),
+            place_name: h.n,
+            lat: h.lat + (Math.random() - 0.5) * 0.005,
+            lng: h.lng + (Math.random() - 0.5) * 0.005,
+            permalink: p.permalink
+          };
+        });
+      });
+    });
+
+    var results = await Promise.all(searches);
+    allThreads = [].concat.apply([], results).filter(function(t){ return t.upvotes > 0; });
+    if (!allThreads.length) throw new Error('No posts found — try a different city.');
+
+    setLoader(false);
+    document.getElementById('rmbottom').style.display = 'block';
+    document.getElementById('rmai').textContent = '✦ Live Reddit posts · ' + allThreads.length + ' threads';
+    applyFilter();
+  } catch(e) {
+    setLoader(false);
+    setHint('⚠️ ' + e.message, '#ea0027');
+  } finally {
+    setGo(false);
+  }
+}
+
+// ── AI demo mode ──────────────────────────────────────────────────
+async function exploreAI() {
+  var city = document.getElementById('rmcitysel').value;
+  var cd = CITIES[city] || CITIES['San Francisco'];
+  map.setView(cd.c, cd.z);
+  document.getElementById('rmhint').style.display = 'none';
+  document.getElementById('rmbottom').style.display = 'none';
+  setLoader(true, 'Generating AI preview…');
+  setGo(true);
+
+  var prompt = 'Generate exactly 9 realistic Reddit threads, each pinned to a real specific place in ' + city + '. '
+    + 'Use subreddits: r/' + cd.subs.join(', r/') + ', r/travel, r/solotravel, r/digitalnomad. '
+    + 'Spread across different neighborhoods. GPS coordinates must be within: ' + cd.bbox + '. '
+    + 'Respond with ONLY raw JSON — no markdown, no extra text:\n'
+    + '{"threads":[{"title":"thread title","subreddit":"subredditname","upvotes":1240,"comments":87,"time_ago":"2d ago","snippet":"Top comment insight. Specific local detail. 2 sentences.","tag":"food","place_name":"Real Place Name","lat":37.762,"lng":-122.419}]}\n'
+    + 'tag must be exactly one of: food safety gems cowork tips events — use each at least once.';
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:2500, messages:[{role:'user', content:prompt}]})
+    });
+    if (!res.ok) { var txt = await res.text(); throw new Error('HTTP ' + res.status + ': ' + txt.slice(0,200)); }
+    var data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    var raw = (data.content||[]).map(function(b){ return b.text||''; }).join('').trim();
+    var match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No JSON in response');
+    var result = JSON.parse(match[0]);
+    allThreads = result.threads || [];
+    if (!allThreads.length) throw new Error('Empty threads array');
+    setLoader(false);
+    document.getElementById('rmbottom').style.display = 'block';
+    document.getElementById('rmai').textContent = '✦ AI-generated previews — tap Open Reddit ↗ to find real threads';
+    applyFilter();
+  } catch(e) {
+    setLoader(false);
+    setHint('⚠️ ' + e.message, '#ea0027');
+  } finally {
+    setGo(false);
+  }
+}
+
+// ── Entry point ───────────────────────────────────────────────────
+document.getElementById('rmgo').addEventListener('click', function() {
+  if (redditClientId) {
+    exploreReddit();
+  } else {
+    document.getElementById('rmmodal').style.display = 'flex';
+  }
+});
+
+window.saveKeyAndExplore = function() {
+  var key = document.getElementById('rmkeyinput').value.trim();
+  if (!key) return;
+  redditClientId = key;
+  document.getElementById('rmmodal').style.display = 'none';
+  exploreReddit();
+};
+
+window.useAIMode = function() {
+  document.getElementById('rmmodal').style.display = 'none';
+  exploreAI();
+};
+
+document.querySelectorAll('.rcat').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.rcat').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    activeCat = btn.dataset.cat;
+    if (allThreads.length) applyFilter();
+  });
+});
+
+document.getElementById('rmcitysel').addEventListener('change', function() {
+  allThreads = [];
+  clearPins();
+  document.getElementById('rmbottom').style.display = 'none';
+  document.getElementById('rmhint').style.display = 'block';
+  document.getElementById('rmhintpill').textContent = 'Pick a city and tap Explore ↗';
+  document.getElementById('rmhintpill').style.color = '#878a8c';
+  var cd = CITIES[this.value];
+  if (cd) map.setView(cd.c, cd.z);
+});
+
+}); // end window.load
+</script>
+</body>
+</html>
