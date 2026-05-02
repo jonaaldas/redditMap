@@ -1,4 +1,4 @@
-import tailwindcss from "@tailwindcss/vite";
+import tailwindcss from '@tailwindcss/vite';
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -19,6 +19,21 @@ export default defineNuxtConfig({
       ],
     },
   },
+  runtimeConfig: {
+    public: {
+      // Set NUXT_PUBLIC_API_BASE=https://your-hono.example.com in production.
+      // In dev, leave empty — Nitro proxies `/api/*` to the local Hono below.
+      apiBase: '',
+    },
+  },
+  nitro: {
+    devProxy: {
+      '/api': {
+        target: 'http://localhost:8787/api',
+        changeOrigin: true,
+      },
+    },
+  },
   routeRules: {
     '/': {
       prerender: true,
@@ -28,9 +43,7 @@ export default defineNuxtConfig({
     },
   },
   vite: {
-    plugins: [
-      tailwindcss(),
-    ],
+    plugins: [tailwindcss()],
   },
   devServer: {
     port: 6161,
@@ -38,4 +51,4 @@ export default defineNuxtConfig({
   experimental: {
     viteEnvironmentApi: true,
   },
-})
+});

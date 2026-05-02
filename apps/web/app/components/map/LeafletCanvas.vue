@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Map as LMap, Marker, TileLayer } from 'leaflet';
-import type { CityName, Thread } from '../../../shared/types';
-import { CITIES } from '../../../shared/cities';
+import type { CityName, Thread } from '@redditmap/shared';
+import { CITIES } from '@redditmap/shared';
 import { colorsFor, emojiFor } from '../../constants/categories';
 import { fmt } from '../../utils/format';
 

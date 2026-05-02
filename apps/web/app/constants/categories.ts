@@ -1,4 +1,4 @@
-import type { CategoryKey, FilterKey } from '../../shared/types';
+import type { CategoryKey, FilterKey } from '@redditmap/shared';
 
 export const CATEGORY_COLORS: Record<CategoryKey, { bg: string; c: string; dot: string }> = {
   food:   { bg: '#fff3ee', c: '#cc3800', dot: '#ff6314' },

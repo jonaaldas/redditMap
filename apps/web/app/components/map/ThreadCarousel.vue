@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Thread, FilterKey } from '../../../shared/types';
+import type { Thread, FilterKey } from '@redditmap/shared';
 import ThreadCard from './ThreadCard.vue';
 
 const props = defineProps<{

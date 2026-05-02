@@ -1,4 +1,4 @@
-import type { CategoryKey } from '../../shared/types';
+import type { CategoryKey } from '@redditmap/shared';
 
 export function guessTag(title: string, flair?: string | null): CategoryKey {
   const t = (title + ' ' + (flair || '')).toLowerCase();

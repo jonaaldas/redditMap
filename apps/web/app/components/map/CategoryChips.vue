@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FilterKey } from '../../../shared/types';
+import type { FilterKey } from '@redditmap/shared';
 import { CATEGORY_FILTERS } from '../../constants/categories';
 
 defineProps<{

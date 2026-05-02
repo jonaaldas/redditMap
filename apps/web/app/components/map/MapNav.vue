@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { CityName } from '../../../shared/types';
-import { CITY_NAMES } from '../../../shared/cities';
+import type { CityName } from '@redditmap/shared';
+import { CITY_NAMES } from '@redditmap/shared';
 
 defineProps<{
   city: CityName;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Thread } from '../../../shared/types';
+import type { Thread } from '@redditmap/shared';
 import { colorsFor } from '../../constants/categories';
 import { fmt } from '../../utils/format';
 

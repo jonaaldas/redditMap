@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CityName, FilterKey, Thread } from '../../shared/types';
+import type { CityName, FilterKey, Thread } from '@redditmap/shared';
 import MapNav from '../components/map/MapNav.vue';
 import CategoryChips from '../components/map/CategoryChips.vue';
 import MapLoader from '../components/map/MapLoader.vue';
