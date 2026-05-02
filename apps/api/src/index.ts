@@ -3,8 +3,6 @@ import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { reddit } from './routes/reddit';
 import { ai } from './routes/ai';
-import { counter } from './routes/counter';
-import { jwtAuth } from './lib/jwt';
 
 const app = new Hono();
 
@@ -14,20 +12,16 @@ app.use(
   cors({
     origin: (origin) => origin ?? '*',
     allowMethods: ['GET', 'POST', 'OPTIONS'],
-    allowHeaders: ['Content-Type', 'Authorization'],
+    allowHeaders: ['Content-Type'],
     credentials: false,
   }),
 );
 
 app.get('/healthz', (c) => c.json({ ok: true }));
 
-// Public — used by the Nuxt webapp
+// Public routes used by the Nuxt webapp.
 app.route('/api/reddit', reddit);
 app.route('/api/ai', ai);
-
-// JWT-protected — used by the Devvit proxy
-app.use('/api/counter/*', jwtAuth);
-app.route('/api/counter', counter);
 
 const port = Number(process.env.PORT ?? 8787);
 
