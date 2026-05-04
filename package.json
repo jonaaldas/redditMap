@@ -11,7 +11,9 @@
     "dev": "bun run --filter @redditmap/web --filter @redditmap/api dev",
     "dev:web": "bun --filter @redditmap/web dev",
     "dev:api": "bun --filter @redditmap/api dev",
-    "build": "bun run --filter @redditmap/web build && bun run --filter @redditmap/api type-check",
+    "build:web": "bun run --filter @redditmap/web build",
+    "build:api": "bun run --filter @redditmap/api type-check",
+    "build": "bun run build:web && bun run build:api",
     "lint": "echo 'no root lint configured'"
   }
 }

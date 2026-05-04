@@ -26,9 +26,7 @@ const modalOpen = ref(false);
 const redditClientId = ref<string | null>(null);
 
 const visibleThreads = computed(() =>
-  filter.value === 'all'
-    ? allThreads.value
-    : allThreads.value.filter((t) => t.tag === filter.value),
+  filter.value === 'all' ? allThreads.value : allThreads.value.filter((t) => t.tag === filter.value)
 );
 
 watch(filter, () => {
@@ -112,12 +110,7 @@ function onOpen(url: string) {
 
 <template>
   <div id="rm">
-    <LeafletCanvas
-      :city="city"
-      :threads="visibleThreads"
-      :active-index="activeIndex"
-      @select="onSelect"
-    />
+    <LeafletCanvas :city="city" :threads="visibleThreads" :active-index="activeIndex" @select="onSelect" />
 
     <MapNav v-model:city="city" :busy="busy" @explore="onExploreClick" />
     <CategoryChips v-model:active="filter" />
@@ -339,7 +332,9 @@ function onOpen(url: string) {
   padding: 13px;
   cursor: pointer;
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.07);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 .rtc.on {
   border-color: #ff4500;
