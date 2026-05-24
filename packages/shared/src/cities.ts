@@ -6,6 +6,7 @@ export const CITIES: Record<CityName, City> = {
     z: 13,
     subs: ['sanfrancisco', 'bayarea', 'AskSF'],
     bbox: 'lat 37.72-37.83, lng -122.51 to -122.37',
+    bboxBounds: [37.72, 37.83, -122.51, -122.37],
     hoods: [
       { n: 'Mission District', lat: 37.7599, lng: -122.4148 },
       { n: 'Castro', lat: 37.7609, lng: -122.4350 },
@@ -24,6 +25,7 @@ export const CITIES: Record<CityName, City> = {
     z: 12,
     subs: ['nyc', 'Brooklyn', 'AskNYC'],
     bbox: 'lat 40.66-40.84, lng -74.04 to -73.91',
+    bboxBounds: [40.66, 40.84, -74.04, -73.91],
     hoods: [
       { n: 'Williamsburg', lat: 40.7081, lng: -73.9571 },
       { n: 'SoHo', lat: 40.7243, lng: -74.0018 },
@@ -42,6 +44,7 @@ export const CITIES: Record<CityName, City> = {
     z: 13,
     subs: ['bogota', 'Colombia', 'digitalnomad'],
     bbox: 'lat 4.57-4.74, lng -74.11 to -74.03',
+    bboxBounds: [4.57, 4.74, -74.11, -74.03],
     hoods: [
       { n: 'Chapinero', lat: 4.6490, lng: -74.0631 },
       { n: 'La Candelaria', lat: 4.5981, lng: -74.0761 },
@@ -51,11 +54,29 @@ export const CITIES: Record<CityName, City> = {
       { n: 'Palermo', lat: 4.6526, lng: -74.0695 },
     ],
   },
+  Quito: {
+    c: [-0.1807, -78.4678],
+    z: 13,
+    subs: ['Quito', 'Ecuador', 'digitalnomad'],
+    bbox: 'lat -0.36 to -0.05, lng -78.58 to -78.40',
+    bboxBounds: [-0.36, -0.05, -78.58, -78.40],
+    hoods: [
+      { n: 'La Mariscal', lat: -0.2034, lng: -78.4892 },
+      { n: 'La Floresta', lat: -0.2086, lng: -78.4842 },
+      { n: 'La Carolina', lat: -0.1812, lng: -78.4845 },
+      { n: 'Centro Histórico', lat: -0.2200, lng: -78.5125 },
+      { n: 'Cumbayá', lat: -0.2056, lng: -78.4314 },
+      { n: 'González Suárez', lat: -0.2008, lng: -78.4810 },
+      { n: 'La Pradera', lat: -0.1933, lng: -78.4863 },
+      { n: 'Bellavista', lat: -0.1894, lng: -78.4762 },
+    ],
+  },
   London: {
     c: [51.5074, -0.1278],
     z: 12,
     subs: ['london', 'unitedkingdom', 'AskUK'],
     bbox: 'lat 51.47-51.56, lng -0.20 to 0.00',
+    bboxBounds: [51.47, 51.56, -0.20, 0.00],
     hoods: [
       { n: 'Shoreditch', lat: 51.5226, lng: -0.0782 },
       { n: 'Brixton', lat: 51.4613, lng: -0.1156 },
@@ -72,6 +93,7 @@ export const CITIES: Record<CityName, City> = {
     z: 13,
     subs: ['Barcelona', 'spain', 'digitalnomad'],
     bbox: 'lat 41.36-41.43, lng 2.12 to 2.21',
+    bboxBounds: [41.36, 41.43, 2.12, 2.21],
     hoods: [
       { n: 'El Born', lat: 41.3839, lng: 2.1830 },
       { n: 'Gracia', lat: 41.4034, lng: 2.1584 },
