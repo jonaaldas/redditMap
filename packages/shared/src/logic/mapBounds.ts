@@ -128,21 +128,6 @@ export function combinedBounds(cities: readonly CityName[]): LatLngBounds {
   return [[south, west], [north, east]];
 }
 
-/** Combined Leaflet bounds for a list of dynamic (Nominatim-sourced) cities. */
-export function combinedMapCityBounds(
-  cities: readonly { bbox: [number, number, number, number] }[],
-): LatLngBounds {
-  let south = 90, west = 180, north = -90, east = -180;
-  for (const c of cities) {
-    const [s, w, n, e] = c.bbox;
-    if (s < south) south = s;
-    if (w < west) west = w;
-    if (n > north) north = n;
-    if (e > east) east = e;
-  }
-  return [[south, west], [north, east]];
-}
-
 /** Subreddit name (any case, with or without `r/`) → CityName | null. */
 export function inferCityFromSubreddit(subredditName: string | undefined | null): CityName | null {
   if (!subredditName) return null;

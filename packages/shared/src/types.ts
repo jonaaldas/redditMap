@@ -36,21 +36,5 @@ export type CityName =
   | 'New York City'
   | 'Bogotá'
   | 'Quito'
-  | 'Lima'
   | 'London'
   | 'Barcelona';
-
-/**
- * Generic city shape used by the dynamic picker. Comes from a geocoder
- * (Nominatim) rather than the hardcoded CITIES record, so the name is a
- * free-form string and there's no curated hood list.
- *
- * `bbox` is [south, west, north, east] in decimal degrees.
- */
-export type MapCity = {
-  name: string;            // display label, e.g. "Quito, Pichincha, Ecuador"
-  shortName: string;       // first segment, e.g. "Quito"
-  lat: number;
-  lng: number;
-  bbox: [number, number, number, number];
-};

@@ -1,6 +1,8 @@
 // A Pin is a Reddit post that has been geo-tagged via the gazetteer.
 // Stored in Devvit redis as JSON, served to the iframe over /api/pins.
 
+import type { CityName } from '../types';
+
 export type Pin = {
   postId: string;       // T3 id (e.g. t3_abc123)
   title: string;
@@ -11,8 +13,8 @@ export type Pin = {
   hood: string;         // matched neighborhood name (or place_name from LLM)
   lat: number;
   lng: number;
-  /** Which city the venue was matched against (shortName). Optional. */
-  city?: string;
+  /** Which city the venue was matched against. Optional for back-compat. */
+  city?: CityName;
 };
 
 export type PinsResponse = { pins: Pin[] };
