@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { AuthShell } from "@/components/auth-shell";
+// Reddit OAuth is disabled until Reddit grants API/app preapproval.
+// import { RedditSignInButton } from "@/components/reddit-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
@@ -31,6 +33,13 @@ export default function SignInScreen() {
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to start saving and exploring your Reddit maps.">
       <View className="gap-4">
+        {/* Reddit OAuth is disabled until Reddit grants API/app preapproval. */}
+        {/* <RedditSignInButton onError={setError} />
+        <View className="flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-slate-200" />
+          <Text className="text-xs font-semibold uppercase tracking-wider text-slate-400">or</Text>
+          <View className="h-px flex-1 bg-slate-200" />
+        </View> */}
         <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" />
         <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
         {error ? <Text className="text-sm font-medium text-red-600">{error}</Text> : null}
