@@ -19,6 +19,7 @@ export default function RootLayout() {
         <Stack.Screen name="(auth)/sign-in" options={{ title: "Sign In", headerShown: false }} />
         <Stack.Screen name="(auth)/sign-up" options={{ title: "Create Account", headerShown: false }} />
         <Stack.Screen name="(app)/dashboard" options={{ title: "Reddit Maps" }} />
+        <Stack.Screen name="(app)/map" options={{ title: "Map" }} />
       </Stack>
     </ThemeProvider>
   );

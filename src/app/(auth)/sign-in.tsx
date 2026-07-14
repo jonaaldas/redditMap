@@ -17,17 +17,34 @@ export default function SignInScreen() {
 
   async function handleSubmit() {
     setError(null);
-    setLoading(true);
 
-    const result = await authClient.signIn.email({ email, password });
-
-    setLoading(false);
-    if (result.error) {
-      setError(result.error.message ?? "Could not sign in.");
+    if (!email.trim() || !password) {
+      setError("Enter your email address and password.");
       return;
     }
 
-    router.replace("/dashboard");
+    setLoading(true);
+
+    try {
+      const result = await authClient.signIn.email({ email: email.trim(), password });
+
+      if (result.error) {
+        setError(result.error.message ?? "Incorrect email or password.");
+        return;
+      }
+
+      const session = await authClient.getSession();
+      if (session.error || !session.data) {
+        setError("Your sign-in was accepted, but we couldn't restore your session. Please try again.");
+        return;
+      }
+
+      router.replace("/dashboard");
+    } catch {
+      setError("We couldn't reach the sign-in service. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

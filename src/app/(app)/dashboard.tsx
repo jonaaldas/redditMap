@@ -53,12 +53,14 @@ export default function DashboardScreen() {
       </Card>
 
       <Card className="gap-3 bg-slate-950">
-        <Text className="text-lg font-bold text-white">Next auth upgrades</Text>
+        <Text className="text-lg font-bold text-white">Open source maps</Text>
         <Text className="leading-6 text-slate-300">
-          Apple, Google, and Reddit providers can be added to the same Better Auth server config when
-          you are ready.
+          MapLibre renders OpenFreeMap vector tiles from OpenStreetMap data on iOS. No Google Maps
+          key is required for this map screen.
         </Text>
       </Card>
+
+      <Button onPress={() => router.push("/map")}>Open map</Button>
 
       <Button variant="secondary" onPress={handleSignOut}>
         Sign out

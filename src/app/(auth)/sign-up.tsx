@@ -18,17 +18,34 @@ export default function SignUpScreen() {
 
   async function handleSubmit() {
     setError(null);
-    setLoading(true);
 
-    const result = await authClient.signUp.email({ name, email, password });
-
-    setLoading(false);
-    if (result.error) {
-      setError(result.error.message ?? "Could not create your account.");
+    if (!name.trim() || !email.trim() || !password) {
+      setError("Enter your name, email address, and password.");
       return;
     }
 
-    router.replace("/dashboard");
+    setLoading(true);
+
+    try {
+      const result = await authClient.signUp.email({ name: name.trim(), email: email.trim(), password });
+
+      if (result.error) {
+        setError(result.error.message ?? "Could not create your account.");
+        return;
+      }
+
+      const session = await authClient.getSession();
+      if (session.error || !session.data) {
+        setError("Your account was created, but we couldn't restore your session. Please sign in again.");
+        return;
+      }
+
+      router.replace("/dashboard");
+    } catch {
+      setError("We couldn't reach the sign-up service. Check your connection and try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
