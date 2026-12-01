@@ -2,6 +2,10 @@
   "name": "reddit-maps-mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "workspaces": [
+    "apps/web",
+    "packages/shared"
+  ],
   "dependencies": {
     "@better-auth/expo": "^1.6.18",
     "@expo/ui": "~56.0.21",
@@ -47,7 +51,8 @@
     "typescript": "~6.0.3"
   },
   "scripts": {
-    "build:web": "bun run --cwd apps/web build",
+    "build": "bun run build:web",
+    "build:web": "bun run --filter @redditmap/web build",
     "start": "expo start",
     "postinstall": "patch-package",
     "reset-project": "node ./scripts/reset-project.js",
