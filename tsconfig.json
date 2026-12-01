@@ -11,6 +11,11 @@
       ]
     }
   },
+  "exclude": [
+    "node_modules",
+    "apps/web",
+    "packages/shared"
+  ],
   "include": [
     "**/*.ts",
     "**/*.tsx",

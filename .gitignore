@@ -44,3 +44,10 @@ example
 # generated native folders
 /ios
 /android
+
+# Nuxt website build output
+**/.nuxt/
+**/.output/
+**/.nitro/
+**/.data/
+**/.cache/
