@@ -709,7 +709,7 @@ const configGroups = ref([
             </div>
           </div>
           <a
-            href="https://developers.reddit.com"
+            href="https://developers.reddit.com/apps/maps-of-places"
             target="_blank"
             rel="noopener noreferrer"
             class="install-btn"
