@@ -1039,6 +1039,10 @@ const configGroups = ref([
     <footer>
       <a href="#" class="flogo">Reddit<span class="r">Maps</span></a>
       <p>Built on Reddit. For Redditors. Everywhere.</p>
+      <div class="policy-links" role="navigation" aria-label="App policies">
+        <a href="/terms">Terms of Service</a>
+        <a href="/privacy">Privacy Policy</a>
+      </div>
       <p>Reddit® trademarks are property of Reddit, Inc.</p>
     </footer>
   </div>
@@ -2078,6 +2082,15 @@ footer {
 }
 .flogo .r {
   color: var(--or);
+}
+.policy-links {
+  display: flex;
+  gap: 16px;
+  font-size: 0.8rem;
+}
+.policy-links a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 footer p {
   font-size: 0.73rem;

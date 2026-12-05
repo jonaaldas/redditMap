@@ -5,7 +5,6 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@vercel/analytics'],
-  ssr: false,
   css: ['./app/styles/main.css'],
   app: {
     head: {
@@ -36,6 +35,9 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
+    '/map': { ssr: false },
+    '/terms': { prerender: true },
+    '/privacy': { prerender: true },
     '/': {
       prerender: true,
       headers: {
@@ -50,6 +52,7 @@ export default defineNuxtConfig({
     port: 6161,
   },
   experimental: {
+    payloadExtraction: false,
     viteEnvironmentApi: true,
   },
 });
