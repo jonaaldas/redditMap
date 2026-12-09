@@ -5,7 +5,7 @@ useHead({ title: 'Maps of Places Privacy Policy' });
 <template>
   <PolicyDocument>
     <h1>Maps of Places Privacy Policy</h1>
-    <p><time datetime="2026-12-05">Last updated December 5, 2026</time></p>
+    <p><time datetime="2026-12-09">Last updated December 9, 2026</time></p>
     <p>Maps of Places reads community discussions to identify venues and display them on a map. The locations come from the city settings and the places mentioned in those discussions. The app does not request your device location.</p>
     <h2>Community content</h2>
     <p>The app processes new posts and can scan top posts and their comments when installed or when a moderator requests a scan. A moderator can also import discussions from another community for a demo. Matching pins and diagnostic excerpts from an import can be available in the destination community.</p>
@@ -21,7 +21,7 @@ useHead({ title: 'Maps of Places Privacy Policy' });
       <tbody>
         <tr>
           <th scope="row">OpenAI (<code>api.openai.com</code>)</th>
-          <td>To identify a venue, the server sends the active extraction instructions, city name, allowed coordinate range, post title and up to 2,000 characters of post or comment body. The instructions can include a moderator’s custom prompt. OpenAI returns a match decision and, for a match, the proposed place name and coordinates. The server authenticates with an API key held in the platform’s secret app settings.</td>
+          <td>To identify venues, the server makes one request per post or comment to the <code>gpt-6-luna</code> model. It sends the active extraction instructions, the name and allowed coordinate range of every configured city, the post title (for a comment, the parent post title as context) and up to 12,000 characters of post or comment body. The instructions can include a moderator’s custom prompt. OpenAI returns a list of every named venue it finds in the text, each with a place name, one of the configured cities and coordinates. The app keeps up to 40 venues per post or comment and discards any venue whose coordinates fall outside its city. The server authenticates with an API key held in the platform’s secret app settings.</td>
         </tr>
         <tr>
           <th scope="row">Photon (<code>photon.komoot.io</code>)</th>
@@ -46,11 +46,11 @@ useHead({ title: 'Maps of Places Privacy Policy' });
       <tbody>
         <tr>
           <th scope="row">Map pins</th>
-          <td>Up to 250 per community, keeping the most recent by source creation time. Each pin includes the source ID, link and title, score, comment count, creation time, city, place label and coordinates. Scans can replace the set. Pins have no time-based expiry.</td>
+          <td>One pin per venue, so a post or comment that names several venues has several pins (up to 40). Up to 250 pins per community, keeping the most recent by source creation time, so pins from older discussions are removed first. Each pin includes a venue ID, the source ID, link and title, score, comment count, creation time, city, place label and coordinates. A scan replaces the pins of each discussion it processes successfully and keeps all other pins. Pins have no time-based expiry.</td>
         </tr>
         <tr>
           <th scope="row">Extraction diagnostics</th>
-          <td>Up to 500 recent attempts per community, including misses and failures. Each can contain a timestamp, city, source ID, content type, link, up to 200 characters of title and 400 characters of body, outcome, model output and error details. Older entries roll off as new ones arrive. There is no time-based expiry. The expanded map client fetches these entries even when its debug panel is hidden, so people with access to the map can receive the excerpts. The client can also request the active extraction instructions.</td>
+          <td>Up to 500 recent attempts per community, including misses and failures. Each can contain a timestamp, the configured cities, the model name, source ID, content type, link, up to 200 characters of title and 400 characters of body, outcome, each venue the model returned (name, city, coordinates and whether it was kept or discarded), token counts, unparseable model output and error details. Older entries roll off as new ones arrive. There is no time-based expiry. Only moderators of the community can view these entries and the active extraction instructions: the map shows its debug panel only to moderators, and the server refuses both to anyone else. To decide this, the server checks the viewer’s username against the community’s moderator list; the result is not stored.</td>
         </tr>
         <tr>
           <th scope="row">City searches</th>
@@ -62,9 +62,9 @@ useHead({ title: 'Maps of Places Privacy Policy' });
         </tr>
       </tbody>
     </table>
-    <p>The hosting platform also handles operational logs. Depending on the operation, these can include community and city names, scan counts, title excerpts, matched places, snippets of model output and provider errors. The Redis limits above apply to app storage. Hosting logs and external providers have their own retention practices.</p>
+    <p>The hosting platform also handles operational logs. Depending on the operation, these can include community and city names, scan counts, title excerpts, matched and discarded places with their coordinates, token counts, snippets of model output and provider errors. The Redis limits above apply to app storage. Hosting logs and external providers have their own retention practices.</p>
     <h2>Corrections and removal</h2>
-    <p>When the app receives a deletion event for a post in its installed community, it removes the pin matching that post ID. This does not automatically clear diagnostic excerpts, comment pins or copies imported into another community. Moderators have separate actions to clear all pins and to clear the extraction log for their installation. Clearing app data does not delete the original discussion.</p>
+    <p>When the app receives a deletion event for a post in its installed community, it removes every pin from that post. This does not automatically clear diagnostic excerpts, comment pins or copies imported into another community. Moderators have separate actions to clear all pins and to clear the extraction log for their installation. Clearing app data does not delete the original discussion.</p>
     <p>For a privacy question or removal request, privately message the developer, <strong>u/Jonaaldas</strong>, or contact the moderators of the community displaying the map. Include the community name and source link. You do not need to repeat sensitive text in your request.</p>
   </PolicyDocument>
 </template>
